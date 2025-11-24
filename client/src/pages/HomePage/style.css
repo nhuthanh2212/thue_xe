@@ -1,0 +1,46 @@
+
+.banner-slide {
+  height: 80vh;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center; 
+  justify-content: flex-start; 
+  padding-left: 120px;
+  color: #fff;
+  text-align: left; 
+  position: relative;
+  overflow: hidden;
+}
+
+.banner-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 0;
+}
+
+.banner-text {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  padding: 20px;
+}
+
+.banner-text h1 {
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.banner-text p {
+  font-size: 1.2rem;
+  margin-bottom: 24px;
+}
+
+.banner-text button {
+  font-weight: 600;
+  border-radius: 8px;
+}
