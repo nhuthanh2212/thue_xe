@@ -2,24 +2,46 @@ import React, { useState, useEffect } from "react";
 import { Layout, Menu, Button, Drawer, Dropdown } from "antd";
 import { MenuOutlined, CloseOutlined, DownOutlined } from "@ant-design/icons";
 import { Link, useNavigate } from "react-router-dom";
-
+import { jwtDecode } from "jwt-decode";
 import { useAppSelector, type AppDispatch } from "../../redux/store/store";
 import { logout } from "../../redux/features/user/userSlice";
 import { useDispatch } from "react-redux";
 
+import { getProfile } from "../../redux/features/user/userSlice";
+
 const { Header } = Layout;
+
+interface JwtPayload {
+  role?: string;
+  [key: string]: unknown;
+}
 
 const HeaderComponent: React.FC = () => {
   const navigate = useNavigate();
+  const { token, user } = useAppSelector((state) => state.authUserReducer);
+  const [role, setRole] = useState<string | undefined>();
 
+  useEffect(() => {
+    if (token) {
+      try {
+        const decoded = jwtDecode<JwtPayload>(token);
+        setRole(decoded.role as string | undefined);
+      } catch {
+        console.error("Token không hợp lệ");
+        setRole(undefined);
+      }
+    }
+  }, [token]);
+
+  const dispatch = useDispatch<AppDispatch>();
+  useEffect(() => {
+    dispatch(getProfile());
+  }, [dispatch]);
   const items = [
     { key: "1", label: <Link to="/">Trang Chủ</Link> },
     { key: "2", label: <Link to="/dich-vu">Dịch Vụ</Link> },
     { key: "3", label: <Link to="/lien-he">Liên Hệ</Link> },
   ];
-
-  const { token, user } = useAppSelector((state) => state.authUserReducer);
-  const dispatch = useDispatch<AppDispatch>();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -48,11 +70,18 @@ const HeaderComponent: React.FC = () => {
   }, []);
 
   const userMenu = [
-    { key: "1", label: <Link to="/profile">Thông tin cá nhân</Link> },
-    { key: "2", label: <Link to="/booking-history">Lịch sử booking</Link> },
-    { key: "3", label: <span onClick={handleLogout}>Đăng Xuất</span> },
+    { key: "2", label: <Link to="/profile">Thông tin cá nhân</Link> },
+    { key: "3", label: <Link to="/booking-history">Lịch sử đặt xe</Link> },
+    { key: "4", label: <span onClick={handleLogout}>Đăng Xuất</span> },
   ];
 
+  const menuItems =
+    role === "admin"
+      ? [
+          { key: "1", label: <Link to="/admin">Trang Quản Lý</Link> },
+          ...userMenu,
+        ]
+      : userMenu;
   return (
     <Header className="!bg-white !h-20 !z-60 shadow-md py-4">
       <div className="container mx-auto flex items-center justify-between px-4 md:px-10">
@@ -77,7 +106,7 @@ const HeaderComponent: React.FC = () => {
           {token ? (
             <Dropdown
               className=" z-50"
-              menu={{ items: userMenu }}
+              menu={{ items: menuItems }}
               placement="bottomRight"
               arrow
               trigger={["click"]}

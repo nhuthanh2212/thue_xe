@@ -166,7 +166,7 @@ const HomePage: React.FC = () => {
               className="bg-gray-800 text-white py-2 px-6 rounded cursor-pointer hover:bg-gray-900 transition-colors ducation-300"
               onClick={handleLoadmoreTopCar}
             >
-              Load More
+              Xem Thêm
             </button>
           )}
         </div>
@@ -205,7 +205,7 @@ const HomePage: React.FC = () => {
               className="bg-gray-800 text-white py-2 px-6 rounded cursor-pointer hover:bg-gray-900 transition-colors ducation-300"
               onClick={handleLoadmoreCar}
             >
-              Load More
+              Xem Thêm
             </button>
           )}
         </div>

@@ -96,7 +96,7 @@ const LoginPage: React.FC = () => {
               to="/forgot-password"
               className="text-blue-600 hover:text-blue-800 text-sm"
             >
-              Forgot password?
+              Quên Mật Khẩu?
             </Link>
           </div>
 

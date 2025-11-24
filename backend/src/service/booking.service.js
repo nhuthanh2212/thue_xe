@@ -5,10 +5,12 @@ import { Booking } from "../models/booking.model.js";
 import { Payment } from "../models/payment.model.js";
 import { User } from "../models/user.model.js"
 import { Information } from "../models/information.mode.js"
+import { Car } from "../models/car.model.js"
+
 
 // Hàm tạo thanh toán momo
 export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
-  const endpoint = "https://test-payment.momo.vn/v3/gateway/api/create";
+  const endpoint = "https://test-payment.momo.vn/v2/gateway/api/create";
 
   const partnerCode = "MOMO";
   const accessKey = "F8BBA842ECF85";
@@ -16,7 +18,7 @@ export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
 
   const requestId = `${orderId}-${Date.now()}`;
   const orderInfo = `Thanh toán booking #${bookingId}`;
-  const redirectUrl = "http://localhost:5173/thanh-toan-thanh-cong";
+  const redirectUrl = "http://localhost:5173/nhan-xe";
   const ipnUrl = "http://localhost:3000/booking/momo/ipn";
   const extraData = "";
   const autoCapture = true;
@@ -53,10 +55,10 @@ export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
     signature,
     lang: "vi",
   };
- console.log("MoMo SEND:", body); // debug
+ 
 
   const response = await axios.post(endpoint, body);
-   console.log("MoMo RESPONSE:", response.data);
+
   return response.data;
 };
 
@@ -66,6 +68,7 @@ export const createBookingWithPayment = async (data) => {
   const startDate = new Date(`${data.pickupDate} ${data.pickupTime}`);
   const endDate = new Date(`${data.returnDate} ${data.returnTime}`);
   const userId = await Information.findByPk(data.user_id);
+  const totalAmount = data.deposit + data.giuCho + data.totalWithVat
   // 1. Tạo booking
   const booking = await Booking.create({
     car_id: data.carId,
@@ -73,11 +76,16 @@ export const createBookingWithPayment = async (data) => {
     start_date: startDate,
     end_date: endDate,
     address: data.address,
-    total_amount: data.deposit + data.giuCho + data.totalWithVat,
+    total_amount: totalAmount,
     deposit: data.deposit,
     giucho: data.giuCho,
   });
 
+  await Car.increment(
+    { bookingCount: 1 }, 
+    { where: { id: data.carId } }
+  );
+  
   // 2. Tạo Payment (pending)
   const payment = await Payment.create({
     booking_id: booking.id,
@@ -86,7 +94,7 @@ export const createBookingWithPayment = async (data) => {
     method: 1,
   });
 
-  const totalAmount = data.deposit + data.giuCho + data.totalWithVat
+  
   // 3. Gọi momo tạo link thanh toán
   const momoRes = await createMomoPayment({
     amount: totalAmount,

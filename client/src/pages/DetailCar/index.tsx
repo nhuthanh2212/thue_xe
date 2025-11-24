@@ -23,6 +23,7 @@ import { PiArmchair, PiEngine } from "react-icons/pi";
 import { TbBrandAdobe } from "react-icons/tb";
 import { BsFuelPump } from "react-icons/bs";
 import { FaTruckMonster } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 const formatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -140,8 +141,8 @@ const DetailCar: React.FC = () => {
   const total = days * detailcar.price;
   const vat = total * 0.1; // 10%
   const totalWithVat = total + vat;
-  const deposit = 5000000;
-  const giuCho = 500000;
+  const deposit = 50;
+  const giuCho = 5000;
 
   const handleBookingConfirm = (data: BookingDataFromModal) => {
     const bookingWithCar: BookingInfo = {
@@ -343,7 +344,7 @@ const DetailCar: React.FC = () => {
           {/* Right */}
           <div className="md:w-2/5 w-full bg-gray-50 rounded-xl p-4 space-y-4 shadow">
             <h3 className="text-xl font-semibold">
-              Giá Xe: {formatter.format(detailcar.price).replace("₫", "VND")} /
+              Giá Xe: {formatter.format(detailcar.price).replace("VNĐ", "đ")} /
               ngày
             </h3>
 
@@ -445,7 +446,7 @@ const DetailCar: React.FC = () => {
             <button
               className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-semibold"
               onClick={() => {
-                if (!address) return alert("Bạn Chưa Chọn Địa Chỉ Thuê Xe!");
+                if (!address) return toast("Bạn Chưa Chọn Địa Chỉ Thuê Xe!");
                 const finalBooking: BookingInfo = bookingData || {
                   pickupDate: pickupDate.format("YYYY-MM-DD"),
                   pickupTime: pickuptime1, // giá trị mặc định

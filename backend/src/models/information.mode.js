@@ -50,7 +50,33 @@ Information.init(
             type: DataTypes.UUID,
             allowNull: false,
             field: "user_id",
-        }
+        },
+        cccd_front: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            field: "cccd_front",
+        },
+        cccd_back: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            field: "cccd_back",
+        },
+        license_front: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            field: "license_front",
+        },
+        license_back: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            field: "license_back",
+        },
+        avatar: {
+            type: DataTypes.STRING,
+            
+            field: "avatar",
+        },
+        
      
     },
     {

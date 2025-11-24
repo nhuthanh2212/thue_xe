@@ -6,7 +6,7 @@ import { Breadcrumb, Button } from "antd";
 import { Link } from "react-router-dom";
 import { IoHomeOutline } from "react-icons/io5";
 import UpdateProfileModal from "../../component/UpdateProfileModal";
-import type { IUserProfile } from "../../apis/userAPI";
+import type { IUserProfile } from "../../redux/features/user/userSlice";
 
 export default function ProfilePage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -31,10 +31,12 @@ export default function ProfilePage() {
 
   const handleCloseModal = () => setOpenModal(false);
 
-  if (loading) return <p>Đang tải...</p>;
+  if (loading) return <p className="text-center mt-10">Đang tải...</p>;
+
+  const baseImgUrl = "http://localhost:3000/uploads/profile/"; // đường dẫn lưu ảnh backend trả về
 
   return (
-    <main className="container mx-auto p-4 max-w-5xl">
+    <main className="container mx-auto p-4 max-w-6xl">
       {/* Breadcrumb */}
       <div className="bg-gray-200 text-black p-4 rounded-md mb-6">
         <Breadcrumb
@@ -59,12 +61,20 @@ export default function ProfilePage() {
           </Button>
         </div>
       ) : (
-        <div className="bg-white shadow-lg p-8 rounded-2xl flex flex-col md:flex-row gap-8 items-center md:items-start">
+        <div className="bg-white shadow-lg p-8 rounded-2xl flex flex-col md:flex-row gap-8 items-start">
           {/* Avatar */}
           <div className="flex flex-col items-center">
-            <div className="w-32 h-32 rounded-full bg-gray-300 flex items-center justify-center text-3xl font-bold text-white">
-              {user.fullname?.charAt(0)}
-            </div>
+            {user.avatar ? (
+              <img
+                src={`${baseImgUrl}${user.avatar}`}
+                alt="avatar"
+                className="w-32 h-32 rounded-full object-cover border"
+              />
+            ) : (
+              <div className="w-32 h-32 rounded-full bg-gray-400 flex items-center justify-center text-4xl font-bold text-white">
+                {user.fullname?.charAt(0)}
+              </div>
+            )}
             <Button
               type="default"
               className="mt-4 w-32"
@@ -78,7 +88,7 @@ export default function ProfilePage() {
           <div className="flex-1">
             <h2 className="text-3xl font-bold mb-6">Thông tin tài khoản</h2>
 
-            <div className="space-y-4 text-lg">
+            <div className="space-y-3 text-lg">
               <p>
                 <span className="font-semibold">Họ tên:</span> {user.fullname}
               </p>
@@ -92,6 +102,89 @@ export default function ProfilePage() {
               <p>
                 <span className="font-semibold">CCCD:</span> {user.cccd}
               </p>
+            </div>
+
+            {/* Hình ảnh CCCD và bằng lái */}
+            <div className="mt-6 space-y-6">
+              {/* CCCD */}
+              <div>
+                <p className="font-semibold mb-2">Căn Cước Công Dân</p>
+                <div className="flex gap-4">
+                  {/* Mặt trước */}
+                  <div className="flex-1 flex flex-col items-center">
+                    {user.cccd_front ? (
+                      <img
+                        src={`${baseImgUrl}${user.cccd_front}`}
+                        alt="cccd_front"
+                        className="w-70 h-32 object-cover rounded-md border"
+                      />
+                    ) : (
+                      <div className="w-70 h-32 bg-gray-200 flex items-center justify-center text-gray-500 rounded-md">
+                        Chưa có
+                      </div>
+                    )}
+                    <span className="mt-1 text-sm text-gray-600">
+                      Mặt trước
+                    </span>
+                  </div>
+
+                  {/* Mặt sau */}
+                  <div className="flex-1 flex flex-col items-center">
+                    {user.cccd_back ? (
+                      <img
+                        src={`${baseImgUrl}${user.cccd_back}`}
+                        alt="cccd_back"
+                        className="w-70 h-32 object-cover rounded-md border"
+                      />
+                    ) : (
+                      <div className="w-70 h-32 bg-gray-200 flex items-center justify-center text-gray-500 rounded-md">
+                        Chưa có
+                      </div>
+                    )}
+                    <span className="mt-1 text-sm text-gray-600">Mặt sau</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bằng lái */}
+              <div>
+                <p className="font-semibold mb-2">Bằng Lái</p>
+                <div className="flex gap-4">
+                  {/* Mặt trước */}
+                  <div className="flex-1 flex flex-col items-center">
+                    {user.license_front ? (
+                      <img
+                        src={`${baseImgUrl}${user.license_front}`}
+                        alt="license_front"
+                        className="w-70 h-32 object-cover rounded-md border"
+                      />
+                    ) : (
+                      <div className="w-70 h-32 bg-gray-200 flex items-center justify-center text-gray-500 rounded-md">
+                        Chưa có
+                      </div>
+                    )}
+                    <span className="mt-1 text-sm text-gray-600">
+                      Mặt trước
+                    </span>
+                  </div>
+
+                  {/* Mặt sau */}
+                  <div className="flex-1 flex flex-col items-center">
+                    {user.license_back ? (
+                      <img
+                        src={`${baseImgUrl}${user.license_back}`}
+                        alt="license_back"
+                        className="w-70 h-32 object-cover rounded-md border"
+                      />
+                    ) : (
+                      <div className="w-70 h-32 bg-gray-200 flex items-center justify-center text-gray-500 rounded-md">
+                        Chưa có
+                      </div>
+                    )}
+                    <span className="mt-1 text-sm text-gray-600">Mặt sau</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

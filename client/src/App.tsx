@@ -15,16 +15,7 @@ import PaymentPage from "./pages/PaymentPage";
 import Information from "./pages/Information";
 import HistoryBooking from "./pages/HistoryBooking";
 
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "./redux/store/store";
-import { useEffect } from "react";
-import { getProfile } from "./redux/features/user/userSlice";
-
 function App() {
-  const dispatch = useDispatch<AppDispatch>();
-  useEffect(() => {
-    dispatch(getProfile());
-  }, [dispatch]);
   return (
     <BrowserRouter>
       <ToastContainer />

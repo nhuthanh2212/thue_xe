@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { account } from "../../apis/userAPI";
+import { toast } from "react-toastify";
 
 export default function VerifyEmail() {
   const [params] = useSearchParams();
@@ -12,7 +13,7 @@ export default function VerifyEmail() {
 
     const verify = async () => {
       await account.verifyEmail(token);
-      alert("Xác thực email thành công!");
+      toast("Xác thực email thành công!");
       navigate("/sign-in");
     };
 

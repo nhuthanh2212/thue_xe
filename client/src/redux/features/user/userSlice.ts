@@ -3,18 +3,27 @@ import { account } from "../../../apis/userAPI";
 import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 
-interface IUserProfile {
+export interface IUserProfile {
+  id?: string;
   fullname: string;
   phone: string;
   address: string;
   cccd: string;
-  id?: string;
-  
+  cccd_front: string;
+  cccd_back: string;
+  license_front: string;
+  license_back: string;
+  avatar?: string;
+ 
 }
-interface GetProfileResponse {
+
+ export interface ApiResponse<T> {
   success: boolean;
-  data: IUserProfile;
+  data: T;
+  message?: string;
 }
+
+
 
 interface AuthState {
     user: IUserProfile | null;
@@ -107,7 +116,7 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
-export const getProfile = createAsyncThunk<GetProfileResponse, void, { rejectValue: string }>(
+export const getProfile = createAsyncThunk<ApiResponse<IUserProfile>, void, { rejectValue: string }>(
   "auth/getProfile",
   async (_, { rejectWithValue }) => {
     try {
@@ -123,15 +132,15 @@ export const getProfile = createAsyncThunk<GetProfileResponse, void, { rejectVal
   }
 );
 
-export const createProfile = createAsyncThunk<IUserProfile, IUserProfile, { rejectValue: string }>(
+export const createProfile = createAsyncThunk<ApiResponse<IUserProfile>, FormData, { rejectValue: string }>(
   "auth/createProfile",
-  async (data, { rejectWithValue }) => {
+  async (FormData, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("token") || sessionStorage.getItem("token");
       if (!token) return rejectWithValue("Token không tồn tại");
 
-      const res = await account.createProfile(data, token);
-      return res.data;
+      const res = await account.createProfile(FormData, token);
+      return res;
     } catch (err) {
       const axiosErr = err as AxiosError<{ message: string }>;
       return rejectWithValue(axiosErr.response?.data?.message || "Tạo profile thất bại");
@@ -139,15 +148,15 @@ export const createProfile = createAsyncThunk<IUserProfile, IUserProfile, { reje
   }
 );
 
-export const updateProfile = createAsyncThunk<IUserProfile, IUserProfile, { rejectValue: string }>(
+export const updateProfile = createAsyncThunk<ApiResponse<IUserProfile>, FormData, { rejectValue: string }>(
   "auth/updateProfile",
-  async (data, { rejectWithValue }) => {
+  async (FormData, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("token") || sessionStorage.getItem("token");
       if (!token) return rejectWithValue("Token không tồn tại");
 
-      const res = await account.updateProfile(data, token);
-      return res.data;
+      const res = await account.updateProfile(FormData, token);
+      return res;
     } catch (err) {
       const axiosErr = err as AxiosError<{ message: string }>;
       return rejectWithValue(axiosErr.response?.data?.message || "Cập nhật profile thất bại");
@@ -257,7 +266,7 @@ export const authSlice = createSlice({
             .addCase(getProfile.pending, (state) => {
                 state.loading = true;
             })
-            builder.addCase(getProfile.fulfilled, (state, action: PayloadAction<GetProfileResponse>) => {
+            builder.addCase(getProfile.fulfilled, (state, action) => {
                 state.loading = false;
 
                 if (action.payload.success) {
@@ -273,14 +282,14 @@ export const authSlice = createSlice({
                 toast.error(state.error);
             });
 
-            builder.addCase(createProfile.fulfilled, (state, action: PayloadAction<IUserProfile>) => {
+            builder.addCase(createProfile.fulfilled, (state, action) => {
                 toast.success("Thêm Thông Tin thành công");
-                state.user = action.payload;
+                state.user = action.payload.data;
             });
 
-            builder.addCase(updateProfile.fulfilled, (state, action: PayloadAction<IUserProfile>) => {
+            builder.addCase(updateProfile.fulfilled, (state, action) => {
                 toast.success("Cập nhật Thông Tin thành công");
-                state.user = action.payload;
+                state.user = action.payload.data;
             });
 
         },

@@ -14,6 +14,7 @@ import {
 } from "../../redux/features/payment/paymentSilce";
 import type { BookingInfo } from "../../redux/features/booking/bookingSlice";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 
 const formatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -34,17 +35,17 @@ const PaymentPage: React.FC = () => {
 
   useEffect(() => {
     if (!bookingInfo) {
-      alert("Chưa có thông tin đặt xe. Quay lại chọn xe.");
+      toast("Chưa có thông tin đặt xe. Quay lại chọn xe.");
       navigate("/tim-xe");
       return;
     }
     if (!token) {
-      alert("Vui lòng đăng nhập trước khi thanh toán.");
+      toast("Vui lòng đăng nhập trước khi thanh toán.");
       navigate("/sign-in");
       return;
     }
     if (!user) {
-      alert("Vui lòng cập nhật thông tin cá nhân trước khi thanh toán.");
+      toast("Vui lòng cập nhật thông tin cá nhân trước khi thanh toán.");
       navigate("/profile");
       return;
     }

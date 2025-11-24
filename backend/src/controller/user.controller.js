@@ -66,7 +66,13 @@ export const getInformation = async ( req, res) => {
              
         const userID = req.user.user_id;       
         const infor = await userService.fetchInformation(userID);
-        res.status(200).json({ success: true, data: infor});
+        res.status(200).json({ success: true, data: infor, images: {
+            avatar: infor.avatar,
+            cccd_front: infor.cccd_front,
+            cccd_back: infor.cccd_back,
+            license_front: infor.license_front,
+            license_back: infor.license_back,
+        }});
    } catch (error) {
         res.status(404).send({success: false, message: error.message});
    }
@@ -77,7 +83,23 @@ export const createProfile = async (req , res) => {
   try {
     const user_id = req.user.user_id; // lấy từ middleware authenticate
     const data = req.body;
-    const profile = await userService.createProfileService(user_id, data);
+    const files = req.files;
+
+    if (!files.cccd_front || !files.cccd_back)
+      return res.status(400).json({ message: "Thiếu ảnh CCCD" });
+
+    if (!files.license_front || !files.license_back)
+      return res.status(400).json({ message: "Thiếu ảnh Bằng Lái Xe" });
+
+    const payload = {
+      ...data,
+      avatar: files.avatar ? files.avatar[0].filename : null,
+      cccd_front: files.cccd_front[0].filename,
+      cccd_back: files.cccd_back[0].filename,
+      license_front: files.license_front[0].filename,
+      license_back: files.license_back[0].filename,
+    };
+    const profile = await userService.createProfileService(user_id, payload);
     res.status(201).json(profile);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -88,7 +110,17 @@ export const updateProfile = async (req , res) => {
   try {
     const user_id = req.user.user_id;
     const data = req.body;
-    const profile = await userService.updateProfileService(user_id, data);
+     const files = req.files;
+
+    const updateData = { ...data };
+
+    if (files.avatar)        updateData.avatar = files.avatar[0].filename;
+    if (files.cccd_front)    updateData.cccd_front = files.cccd_front[0].filename;
+    if (files.cccd_back)     updateData.cccd_back = files.cccd_back[0].filename;
+    if (files.license_front) updateData.license_front = files.license_front[0].filename;
+    if (files.license_back)  updateData.license_back = files.license_back[0].filename;
+
+    const profile = await userService.updateProfileService(user_id, updateData);
     res.status(200).json(profile);
   } catch (err) {
     res.status(400).json({ message: err.message });

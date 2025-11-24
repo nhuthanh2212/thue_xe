@@ -62,7 +62,7 @@ const Car: React.FC<IProps> = ({
         {carName}
       </h3>
       <p className="text-gray-600 font-medium mb-3">
-        {formatter.format(carPrice).replace("₫", "VND")}
+        {formatter.format(carPrice).replace("VNĐ", "đ")}
       </p>
 
       {/* Row icon info */}

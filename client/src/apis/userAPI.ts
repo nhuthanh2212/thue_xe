@@ -1,17 +1,10 @@
 import axios from "axios"
-
+import type{  IUserProfile, ApiResponse} from "../redux/features/user/userSlice";
 
 
 const BASE_URL = "http://localhost:3000";
 
-export interface IUserProfile {
-  id?: string;
-  fullname: string;
-  phone: string;
-  address: string;
-  cccd: string;
- 
-}
+
 
 export const account = {
     loginUser: async ( credentials: { email: string; password: string}) => {
@@ -34,23 +27,29 @@ export const account = {
     const response = await axios.post(`${BASE_URL}/auth/reset-password`, userData);
     return response.data;
   },
-  getProfile: async (token: string): Promise<{ success: boolean; data: IUserProfile }> => {
+  getProfile: async (token: string): Promise<ApiResponse<IUserProfile>> => {
     const response = await axios.get(`${BASE_URL}/auth/profile`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return response.data;
   },
 
-  createProfile: async (data: IUserProfile, token: string): Promise<{ success: boolean; data: IUserProfile }> => {
-    const response = await axios.post(`${BASE_URL}/auth/createProfile`, data, {
-      headers: { Authorization: `Bearer ${token}` },
+  createProfile: async (formData: FormData, token: string): Promise<ApiResponse<IUserProfile>> => {
+    const response = await axios.post(`${BASE_URL}/auth/createProfile`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data", 
+  },
     });
     return response.data;
   },
 
-  updateProfile: async (data: IUserProfile, token: string): Promise<{ success: boolean; data: IUserProfile }> => {
-    const response = await axios.put(`${BASE_URL}/auth/putProfile`, data, {
-      headers: { Authorization: `Bearer ${token}` },
+  updateProfile: async (formData: FormData, token: string): Promise<ApiResponse<IUserProfile>> => {
+    const response = await axios.put(`${BASE_URL}/auth/putProfile`, FormData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data", 
+  },
     });
     return response.data;
   },

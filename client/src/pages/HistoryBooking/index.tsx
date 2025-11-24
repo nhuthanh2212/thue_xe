@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 import { getBooking } from "../../redux/features/booking/bookingSlice";
 import { useDispatch } from "react-redux";
@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { Breadcrumb } from "antd";
 import { IoHomeOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
 
 const formatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -14,18 +15,37 @@ const formatter = new Intl.NumberFormat("vi-VN", {
   minimumFractionDigits: 0,
 });
 
+interface JwtPayload {
+  user_id?: string;
+  [key: string]: unknown;
+}
+
 const UserBookingsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const user = useAppSelector((state) => state.authUserReducer);
+  const token = useAppSelector((state) => state.authUserReducer.token);
+
   const { userBookings, loading } = useAppSelector(
     (state) => state.bookingReducer
   );
 
+  const [user_id, setUserId] = useState<string | undefined>();
   useEffect(() => {
-    if (user?.user?.user_id) {
-      dispatch(getBooking(user.user.user_id));
+    if (token) {
+      try {
+        const decoded = jwtDecode<JwtPayload>(token);
+        setUserId(decoded.user_id as string | undefined);
+      } catch {
+        console.error("Token không hợp lệ");
+        setUserId(undefined);
+      }
     }
-  }, [user]);
+  }, [token]);
+
+  useEffect(() => {
+    if (user_id) {
+      dispatch(getBooking(user_id));
+    }
+  }, [user_id, dispatch]);
 
   if (loading) {
     return (
@@ -37,8 +57,25 @@ const UserBookingsPage = () => {
 
   if (!userBookings || userBookings.length === 0) {
     return (
-      <div className="text-center py-10 text-gray-600">
-        Bạn chưa có booking nào.
+      <div className="max-w-4xl mx-auto mt-6 px-4">
+        <div className="bg-gray-200 text-black p-4 rounded-md mb-6">
+          <Breadcrumb
+            items={[
+              {
+                title: (
+                  <Link to="/">
+                    <IoHomeOutline />
+                  </Link>
+                ),
+              },
+
+              { title: "Lịch Sử Booking " },
+            ]}
+          />
+        </div>
+        <div className="text-center py-10 text-gray-600">
+          Bạn chưa có đặt xe nào.
+        </div>
       </div>
     );
   }
@@ -60,7 +97,7 @@ const UserBookingsPage = () => {
           ]}
         />
       </div>
-      <h1 className="text-2xl font-semibold mb-4">Danh sách Booking của bạn</h1>
+      <h1 className="text-2xl font-semibold mb-4">Danh Sách Đặt Xe Của Bạn</h1>
 
       <div className="flex flex-col gap-4">
         {userBookings.map((b) => (

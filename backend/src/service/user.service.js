@@ -114,10 +114,7 @@ export const postLogin = async ({ email, password }) => {
 
   return {
     accessToken: token,
-    user: {
-      email: curUser.email,
-      role: curUser.role, 
-    },
+    
   };
 };
 
