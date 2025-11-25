@@ -14,9 +14,8 @@ import BookingRoute from "./route/booking.route.js";
 const app =  express();
 // Enable All CORS Requests
 app.use(cors());
-
-app.use(bodyParser.urlencoded({extended: false}));
-app.use(bodyParser.json());
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true }));
 
 
 app.use("/auth", userRoute)

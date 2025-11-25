@@ -21,6 +21,12 @@ export interface BookingInfo {
   giuCho: number;
 }
 
+export interface ICar {
+  carName: string;
+  car_slug: string;
+  thumbnail: string;
+}
+
 export interface IBooking {
   id: string;
   start_date: string;
@@ -30,6 +36,7 @@ export interface IBooking {
   total_amount: number;
   deposit: number;
   giucho: number;
+  Car: ICar; 
 }
 
 interface GetBooking {
@@ -52,6 +59,8 @@ const initialState: BookingState = {
 };
 
 
+
+
 export const getBooking = createAsyncThunk<
   GetBooking,
   string,
@@ -65,7 +74,41 @@ export const getBooking = createAsyncThunk<
     } catch (err) {
       const axiosErr = err as AxiosError<{ message: string }>;
       return rejectWithValue(
-        axiosErr.response?.data?.message || "Lấy danh sách booking thất bại"
+        axiosErr.response?.data?.message || "Lấy danh sách đặt xe thất bại"
+      );
+    }
+  }
+);
+
+export const getNhanXeByUser = createAsyncThunk<
+  GetBooking,
+  string,
+  { rejectValue: string }
+>(
+  "booking/getNhanXeByUser",
+  async (user_id: string, { rejectWithValue }) => {
+    try {
+      const res = await BookingAPI.getNhanXeByUser(user_id); // <-- đúng API
+      return res;
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(
+        axiosErr.response?.data?.message || "Lấy danh sách đặt xe thất bại"
+      );
+    }
+  }
+);
+
+export const createBookingAfterPayment = createAsyncThunk(
+  "booking/createBookingAfterPayment",
+  async (payload: { orderId: string; extraData: string, email: string}, { rejectWithValue }) => {
+    try {
+      const res = await BookingAPI.createBooking(payload);
+      return res.booking; // hoặc res.data.booking tùy backend
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(
+        axiosErr.response?.data?.message || "Đặt xe thất bại"
       );
     }
   }
@@ -97,6 +140,32 @@ const bookingSlice = createSlice({
       .addCase(getBooking.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Lỗi không xác định";
+      });
+    builder
+      .addCase(getNhanXeByUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getNhanXeByUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.userBookings = action.payload.data; // ← dữ liệu trả về
+      })
+      .addCase(getNhanXeByUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Lỗi khi tải danh sách xe chờ nhận";
+      });
+    builder
+      .addCase(createBookingAfterPayment.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createBookingAfterPayment.fulfilled, (state, action) => {
+        state.loading = false;
+        state.userBookings.push(action.payload);
+      })
+      .addCase(createBookingAfterPayment.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string || "Lỗi không xác định";
       });
   },
 });

@@ -10,7 +10,7 @@ export interface PaymentState {
   payUrl: string | null;
   qrCodeUrl: string | null;
   deeplink: string | null;
-  bookingId: string | null;
+  orderId: string | null;
   error: string | null;
 }
 
@@ -19,17 +19,17 @@ const initialState: PaymentState = {
   payUrl: null,
   qrCodeUrl: null,
   deeplink: null,
-  bookingId: null,
+  orderId: null,
   error: null,
 };
 
-export const createBookingPayment = createAsyncThunk<
+export const createPayMentMomo = createAsyncThunk<
   CreatePaymentResponse,
   BookingInfo,
   { rejectValue: string }
->("payment/createBookingPayment", async (bookingInfo, { rejectWithValue }) => {
+>("payment/createPayMentMomo", async (bookingInfo, { rejectWithValue }) => {
   try {
-    return await PaymentAPI.bookingWithPayment(bookingInfo);
+    return await PaymentAPI.createPaymentMomo(bookingInfo);
   } catch (err: unknown) {
     const axiosErr = err as AxiosError<{ message: string }>;
     return rejectWithValue(axiosErr.response?.data?.message || "Loi Loading Car");
@@ -42,7 +42,7 @@ const paymentSlice = createSlice({
   reducers: {
     resetPayment(state) {
       state.payUrl = null;
-      state.bookingId = null;
+      state.orderId = null;
       state.qrCodeUrl = null;
       state.deeplink = null;
       state.loading = false;
@@ -51,19 +51,19 @@ const paymentSlice = createSlice({
   },
   extraReducers(builder) {
     builder
-      .addCase(createBookingPayment.pending, (state) => {
+      .addCase(createPayMentMomo.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(createBookingPayment.fulfilled, (state, action: PayloadAction<CreatePaymentResponse>) => {
+      .addCase(createPayMentMomo.fulfilled, (state, action: PayloadAction<CreatePaymentResponse>) => {
         state.loading = false;
         state.payUrl = action.payload.payUrl;
         state.qrCodeUrl = action.payload.qrCodeUrl;
         state.deeplink = action.payload.deeplink;
-        state.bookingId = action.payload.bookingId;
+        state.orderId = action.payload.orderId;
 
       })
-      .addCase(createBookingPayment.rejected, (state, action: PayloadAction<string | undefined>) => {
+      .addCase(createPayMentMomo.rejected, (state, action: PayloadAction<string | undefined>) => {
         state.loading = false;
         state.error = action.payload as string;
         toast.error(state.error);

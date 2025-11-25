@@ -14,6 +14,7 @@ import DetailCar from "./pages/DetailCar";
 import PaymentPage from "./pages/PaymentPage";
 import Information from "./pages/Information";
 import HistoryBooking from "./pages/HistoryBooking";
+import NhanXePage from "./pages/ReceiveTheCar";
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
           <Route path="/chi-tiet-xe/:slug" element={<DetailCar />} />
           <Route path="/profile" element={<Information />} />
           <Route path="/booking-history" element={<HistoryBooking />} />
+          <Route path="/nhan-xe" element={<NhanXePage />} />
         </Route>
 
         {/* layout rỗng cho auth pages */}

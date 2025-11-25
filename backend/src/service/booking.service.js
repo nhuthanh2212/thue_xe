@@ -1,15 +1,12 @@
 import crypto from "crypto";
 import axios from "axios";
-
+import { Op } from "sequelize";
+import { User } from "../models/user.model.js";
 import { Booking } from "../models/booking.model.js";
-import { Payment } from "../models/payment.model.js";
-import { User } from "../models/user.model.js"
-import { Information } from "../models/information.mode.js"
-import { Car } from "../models/car.model.js"
-
+import { Car } from "../models/car.model.js";
 
 // Hàm tạo thanh toán momo
-export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
+export const createMomoPayment = async ({ amount, orderId, extraData }) => {
   const endpoint = "https://test-payment.momo.vn/v2/gateway/api/create";
 
   const partnerCode = "MOMO";
@@ -17,12 +14,11 @@ export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
   const secretKey = "K951B6PE1waDMi640xX08PD3vg6EkVlz";
 
   const requestId = `${orderId}-${Date.now()}`;
-  const orderInfo = `Thanh toán booking #${bookingId}`;
+  const orderInfo = `Thanh toán đặt xe`;
   const redirectUrl = "http://localhost:5173/nhan-xe";
   const ipnUrl = "http://localhost:3000/booking/momo/ipn";
-  const extraData = "";
-  const autoCapture = true;
 
+  // chữ ký MoMo yêu cầu
   const rawSignature =
     `accessKey=${accessKey}` +
     `&amount=${amount}` +
@@ -51,91 +47,14 @@ export const createMomoPayment = async ({ amount, orderId, bookingId }) => {
     ipnUrl,
     requestType: "captureWallet",
     extraData,
-    autoCapture,
+    autoCapture: true,
     signature,
-    lang: "vi",
   };
- 
 
   const response = await axios.post(endpoint, body);
-
   return response.data;
 };
 
-
-// Tạo booking + payment + return payUrl
-export const createBookingWithPayment = async (data) => {
-  const startDate = new Date(`${data.pickupDate} ${data.pickupTime}`);
-  const endDate = new Date(`${data.returnDate} ${data.returnTime}`);
-  const userId = await Information.findByPk(data.user_id);
-  const totalAmount = data.deposit + data.giuCho + data.totalWithVat
-  // 1. Tạo booking
-  const booking = await Booking.create({
-    car_id: data.carId,
-    user_id: userId.user_id,
-    start_date: startDate,
-    end_date: endDate,
-    address: data.address,
-    total_amount: totalAmount,
-    deposit: data.deposit,
-    giucho: data.giuCho,
-  });
-
-  await Car.increment(
-    { bookingCount: 1 }, 
-    { where: { id: data.carId } }
-  );
-  
-  // 2. Tạo Payment (pending)
-  const payment = await Payment.create({
-    booking_id: booking.id,
-    amount: data.totalWithVat,
-    
-    method: 1,
-  });
-
-  
-  // 3. Gọi momo tạo link thanh toán
-  const momoRes = await createMomoPayment({
-    amount: totalAmount,
-    orderId: payment.id,
-    bookingId: booking.id,
-  });
-
-  return {
-    payUrl: momoRes.payUrl,
-    bookingId: booking.id,
-    paymentId: payment.id,
-    qrCodeUrl: momoRes.qrCodeUrl,
-    deeplink: momoRes.deeplink,
-  };
-};
-
-
-// IPN callback từ momo
-export const handleMomoIPN = async (req, res) => {
-  const { orderId, resultCode } = req.body;
-
-  try {
-    const payment = await Payment.findByPk(orderId);
-    if (!payment) return res.status(404).json({ message: "Payment không tồn tại" });
-
-    const booking = await Booking.findByPk(payment.booking_id);
-
-    // Thành công
-    if (resultCode === 0) {
-      await payment.update({ status: 1 });
-      await booking.update({ status:  0 });
-    } else {
-      await payment.update({ status: 2 });
-    }
-
-    return res.status(200).json({ message: "IPN RECEIVED" });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "IPN error" });
-  }
-};
 
 
 export const getBookingByUser = async (user_id) => {
@@ -144,3 +63,33 @@ export const getBookingByUser = async (user_id) => {
   const booking = await Booking.findAll({where: {user_id: user.id}});
   return booking;
 }
+
+export const getNhanXeByUser = async (user_id) => {
+  // Check user tồn tại
+  const user = await User.findByPk(user_id);
+  if (!user) throw new Error("Tài khoản không tồn tại");
+
+  const today = new Date();  
+  today.setHours(0, 0, 0, 0); // reset giờ để so sánh chính xác
+  
+  
+  // Lấy các booking hợp lệ
+  const bookings = await Booking.findAll({
+    where: {
+      user_id: user.id,
+      status: { [Op.ne]: 0 },               // Không lấy booking đã hủy
+      start_date: { [Op.gte]: today },      // Không lấy booking đã quá ngày nhận xe
+    },
+    include: [
+      {
+        model: Car,
+       
+        attributes: ["carName", "slug", "thumbnail"],
+      }
+    ],
+    order: [["createdAt", "DESC"]],
+  });
+
+  
+  return bookings;
+};

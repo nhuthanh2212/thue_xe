@@ -3,8 +3,9 @@ import * as bookingController from "../controller/booking.controller.js";
 
 const BookingRoute = express.Router();
 
-BookingRoute.post("/bookingPayment",bookingController.createBookingWithPayment);
-BookingRoute.post("/momo/ipn", bookingController.momoIPN);
+BookingRoute.post("/create-payment-momo",bookingController.requestMomoPayment);
+BookingRoute.post("/booking-success", bookingController.CreateBooKing);
+BookingRoute.get("/nhan-xe", bookingController.getNhanXeByUser);
 BookingRoute.get("/booking", bookingController.getBookingByUser);
 
 export default BookingRoute;

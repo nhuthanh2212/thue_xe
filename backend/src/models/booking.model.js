@@ -67,7 +67,7 @@ Booking.init(
             type: DataTypes.INTEGER,
             allowNull: false,
             field: "status",
-            defaultValue: 1,
+           
         },
     },
     {

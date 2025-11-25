@@ -4,18 +4,18 @@ import type { BookingInfo } from "../redux/features/booking/bookingSlice";
 const BASE_URL = "http://localhost:3000";
 
 export interface CreatePaymentResponse {
-  success: boolean;
-  paymentId: string;
+  
+  orderId: string;
   payUrl: string;
-  bookingId: string;
+ 
   qrCodeUrl: string;
   deeplink: string;
 }
 
 export const PaymentAPI = {
-  bookingWithPayment: async (bookingInfo: BookingInfo): Promise<CreatePaymentResponse> => {
+  createPaymentMomo: async (bookingInfo: BookingInfo): Promise<CreatePaymentResponse> => {
     const response = await axios.post<CreatePaymentResponse>(
-      `${BASE_URL}/booking/bookingPayment`,
+      `${BASE_URL}/booking/create-payment-momo`,
       bookingInfo,
       { headers: { "Content-Type": "application/json" } }
     );

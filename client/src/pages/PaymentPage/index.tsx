@@ -9,7 +9,7 @@ import { TbBrandBooking } from "react-icons/tb";
 import { IoIosSearch } from "react-icons/io";
 
 import {
-  createBookingPayment,
+  createPayMentMomo,
   resetPayment,
 } from "../../redux/features/payment/paymentSilce";
 import type { BookingInfo } from "../../redux/features/booking/bookingSlice";
@@ -67,7 +67,7 @@ const PaymentPage: React.FC = () => {
       user_id: user.id, // backend nhận user_id
     };
 
-    dispatch(createBookingPayment(bookingDataWithUser));
+    dispatch(createPayMentMomo(bookingDataWithUser));
   };
 
   if (!bookingInfo)
