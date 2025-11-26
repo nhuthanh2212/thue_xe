@@ -225,3 +225,17 @@ export const updateProfileService = async ( user_id, data) => {
   await profile.update(data);
   return profile;
 };
+
+// admin
+export const fetchAddUser = async () => {
+  const infor = await Information.findAll({include: {
+      model: User,
+      attributes: ["email","id"],
+    },
+      order: [[User, "createdAt", "DESC"]]
+    });
+  
+  if (!infor) throw new Error("Không Có Thông Tin Cá Nhân");
+
+  return infor;
+};

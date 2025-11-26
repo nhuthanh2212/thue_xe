@@ -29,6 +29,7 @@ export interface ICar {
 
 export interface IBooking {
   id: string;
+  car_id: string;
   start_date: string;
   end_date: string;
   address: string;
@@ -49,6 +50,7 @@ export interface BookingState {
   userBookings: IBooking[];
   loading: boolean;
   error: string | null;
+  success: boolean;
 }
 
 const initialState: BookingState = {
@@ -56,6 +58,7 @@ const initialState: BookingState = {
   userBookings: [],
   loading: false,
   error: null,
+  success: false,
 };
 
 
@@ -114,6 +117,24 @@ export const createBookingAfterPayment = createAsyncThunk(
   }
 );
 
+export const submitRating = createAsyncThunk(
+  "rating/submitRating",
+  async (
+    data: { user_id: string; car_id: string; rating: number; comment: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const res = await BookingAPI.submitRating( data);
+      return res;
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(
+        axiosErr.response?.data?.message || "Đánh giá thất bại"
+      );
+    }
+  }
+);
+
 const bookingSlice = createSlice({
   name: "booking",
   initialState,
@@ -124,6 +145,10 @@ const bookingSlice = createSlice({
     clearBooking: (state) => {
       state.bookingInfo = null;
       state.userBookings = [];
+    },
+    resetRatingState: (state) => {
+      state.success = false;
+      state.error = null;
     },
   },
 
@@ -167,8 +192,21 @@ const bookingSlice = createSlice({
         state.loading = false;
         state.error = action.payload as string || "Lỗi không xác định";
       });
+
+    builder
+      .addCase(submitRating.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(submitRating.fulfilled, (state) => {
+        state.loading = false;
+        state.success = true;
+      })
+      .addCase(submitRating.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 
-export const { saveBookingInfo, clearBooking } = bookingSlice.actions;
+export const { saveBookingInfo, clearBooking, resetRatingState } = bookingSlice.actions;
 export default bookingSlice.reducer;

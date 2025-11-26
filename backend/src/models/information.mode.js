@@ -76,6 +76,11 @@ Information.init(
             
             field: "avatar",
         },
+        status: {
+            type: DataTypes.INTEGER,
+            field: "status",
+            defaultValue: 0,
+        }
         
      
     },

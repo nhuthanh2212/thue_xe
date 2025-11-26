@@ -86,7 +86,7 @@ const HeaderComponent: React.FC = () => {
     <Header className="!bg-white !h-20 !z-60 shadow-md py-4">
       <div className="container mx-auto flex items-center justify-between px-4 md:px-10">
         {/* Logo */}
-        <div className="flex items-center gap-2" onClick={handleImage}>
+        <div className="flex items-center z-50 gap-2" onClick={handleImage}>
           <img
             src="/public/logo1.jpg"
             alt="Logo"

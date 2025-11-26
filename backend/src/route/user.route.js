@@ -15,4 +15,7 @@ userRoute.get("/profile", authMiddleware, uploadProfileImages, userController.ge
 userRoute.post("/createProfile", authMiddleware, uploadProfileImages, userController.createProfile)
 userRoute.put("/putProfile", authMiddleware, uploadProfileImages, userController.updateProfile)
 
+
+//admin get all user
+userRoute.get("/getAllUser", uploadProfileImages, userController.getAllUserAdmin)
 export default userRoute;

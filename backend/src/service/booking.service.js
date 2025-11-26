@@ -4,6 +4,10 @@ import { Op } from "sequelize";
 import { User } from "../models/user.model.js";
 import { Booking } from "../models/booking.model.js";
 import { Car } from "../models/car.model.js";
+import { Information } from "../models/information.mode.js";
+import { Assess } from "../models/assess.model.js";
+import { Comment } from "../models/comment.model.js";
+import sequelize from "../config/dbConnection.js";
 
 // Hàm tạo thanh toán momo
 export const createMomoPayment = async ({ amount, orderId, extraData }) => {
@@ -60,8 +64,20 @@ export const createMomoPayment = async ({ amount, orderId, extraData }) => {
 export const getBookingByUser = async (user_id) => {
   const user = await User.findByPk(user_id);
   if(!user) throw new Error("Tại Khoản Không Tồn Tại");
-  const booking = await Booking.findAll({where: {user_id: user.id}});
-  return booking;
+  const bookings = await Booking.findAll({
+    where: {
+      user_id: user.id,
+    },
+    include: [
+      {
+        model: Car,
+       
+        attributes: ["carName", "slug", "thumbnail"],
+      }
+    ],
+    order: [["createdAt", "DESC"]],
+  });
+  return bookings;
 }
 
 export const getNhanXeByUser = async (user_id) => {
@@ -92,4 +108,51 @@ export const getNhanXeByUser = async (user_id) => {
 
   
   return bookings;
+};
+
+export const createRatingComment = async (user_id, car_id, rating, content) => {
+  const transaction = await sequelize.transaction();
+
+  try {
+    
+    const userInfo = await Information.findOne({
+      where: { user_id },
+      transaction
+    });
+
+    if (!userInfo) {
+      throw new Error("Không tìm thấy thông tin người dùng (Information)");
+    }
+
+    // 2. Tạo đánh giá sao
+    const ratingRecord = await Assess.create(
+      {
+        user_id,
+        car_id,
+        star: rating,
+      },
+      { transaction }
+    );
+
+    // 3. Tạo comment
+    const commentRecord = await Comment.create(
+      {
+        car_id,
+        info_id: userInfo.id,  
+        content,
+      },
+      { transaction }
+    );
+
+    await transaction.commit();
+
+    return {
+      success: true,
+      rating: ratingRecord,
+      comment: commentRecord,
+    };
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 };

@@ -49,8 +49,12 @@ export const account = {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "multipart/form-data", 
-  },
+      },
     });
+    return response.data;
+  },
+  getAlUserAdmin: async (): Promise<ApiResponse<IUserProfile[]>> => {
+    const response = await axios.get(`${BASE_URL}/auth/getAllUser`);
     return response.data;
   },
 }  

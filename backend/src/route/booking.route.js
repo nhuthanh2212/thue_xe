@@ -7,5 +7,6 @@ BookingRoute.post("/create-payment-momo",bookingController.requestMomoPayment);
 BookingRoute.post("/booking-success", bookingController.CreateBooKing);
 BookingRoute.get("/nhan-xe", bookingController.getNhanXeByUser);
 BookingRoute.get("/booking", bookingController.getBookingByUser);
+BookingRoute.post("/rating-comment", bookingController.createRatingComment);
 
 export default BookingRoute;

@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from "react";
 
-import { getBooking } from "../../redux/features/booking/bookingSlice";
+import {
+  getBooking,
+  resetRatingState,
+  submitRating,
+  type IBooking,
+} from "../../redux/features/booking/bookingSlice";
 import { useDispatch } from "react-redux";
 import { useAppSelector, type AppDispatch } from "../../redux/store/store";
 import dayjs from "dayjs";
@@ -8,6 +13,8 @@ import { Breadcrumb } from "antd";
 import { IoHomeOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
+import BookingDetailModal from "../../component/ModalDetailHistoryBooking";
+import { toast } from "react-toastify";
 
 const formatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -46,6 +53,35 @@ const UserBookingsPage = () => {
       dispatch(getBooking(user_id));
     }
   }, [user_id, dispatch]);
+
+  const [selectedBooking, setSelectedBooking] = useState<IBooking | null>(null);
+  const [openModal, setOpenModal] = useState(false);
+
+  const handleSubmitRating = (
+    car_id: string,
+    rating: number,
+    comment: string
+  ) => {
+    if (!user_id) return;
+
+    dispatch(
+      submitRating({
+        user_id: user_id,
+        car_id,
+        rating,
+        comment,
+      })
+    )
+      .unwrap()
+      .then(() => {
+        toast.success("Đã gửi đánh giá!");
+        setOpenModal(false);
+        dispatch(resetRatingState());
+      })
+      .catch((err) => {
+        toast.error(err);
+      });
+  };
 
   if (loading) {
     return (
@@ -99,26 +135,32 @@ const UserBookingsPage = () => {
       </div>
       <h1 className="text-2xl font-semibold mb-4">Danh Sách Đặt Xe Của Bạn</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         {userBookings.map((b) => (
           <div
             key={b.id}
-            className="border rounded-xl p-4 shadow-sm hover:shadow-md transition"
+            className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300"
           >
-            <div className="flex justify-between items-center">
-              <p className="font-semibold text-lg">
-                Từ: {dayjs(`${b.start_date}`).format("HH:mm DD/MM/YYYY")} → đến:{" "}
-                {dayjs(`${b.end_date}`).format("HH:mm DD/MM/YYYY")}
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <p className="font-semibold text-lg text-gray-800">
+                <span className="text-blue-600">Từ:</span>{" "}
+                {dayjs(b.start_date).format("HH:mm DD/MM/YYYY")}
+                {"  "}→{"  "}
+                <span className="text-red-600">Đến:</span>{" "}
+                {dayjs(b.end_date).format("HH:mm DD/MM/YYYY")}
               </p>
 
               <span
-                className={`px-3 py-1 rounded-lg text-sm ${
-                  b.status === 1
-                    ? "bg-green-100 text-green-700"
-                    : b.status === 0
-                    ? "bg-yellow-100 text-yellow-700"
-                    : "bg-red-100 text-red-700"
-                }`}
+                className={`px-3 py-1 rounded-full text-sm font-medium w-fit
+            ${
+              b.status === 1
+                ? "bg-green-100 text-green-700"
+                : b.status === 0
+                ? "bg-yellow-100 text-yellow-700"
+                : "bg-red-100 text-red-700"
+            }
+          `}
               >
                 {b.status === 1
                   ? "Đã xác nhận"
@@ -128,27 +170,67 @@ const UserBookingsPage = () => {
               </span>
             </div>
 
-            <div className="mt-2 text-gray-700">
-              <p>Địa chỉ: {b.address}</p>
-              <p className="mt-1">
-                Tổng tiền:{" "}
-                <span className="font-semibold text-red-600">
+            {/* Info */}
+            <div className="mt-4 text-gray-700 space-y-1">
+              <p>
+                <span className="font-medium">Địa chỉ:</span> {b.address}
+              </p>
+
+              <p>
+                <span className="font-medium">Tổng tiền:</span>{" "}
+                <span className="font-bold text-red-600">
                   {formatter.format(b.total_amount).replace("VNĐ", "đ")}
                 </span>
               </p>
+
               <p>
-                Phí Thuê:{" "}
+                <span className="font-medium">Phí thuê:</span>{" "}
                 {formatter
                   .format(b.total_amount - b.deposit - b.giucho)
                   .replace("VNĐ", "đ")}
+                {"  "}
+                <span className="text-xs text-gray-500">(đã bao gồm thuế)</span>
               </p>
-              <span className="font-black">hoàn sau khi nhận xe</span>
-              <p>Cọc: {formatter.format(b.deposit).replace("VNĐ", "đ")} </p>
-              <p>Giữ chỗ: {formatter.format(b.giucho).replace("VNĐ", "đ")}</p>
+
+              <p>
+                <span className="font-medium">Cọc:</span>{" "}
+                {formatter.format(b.deposit).replace("VNĐ", "đ")}{" "}
+                <span className="text-xs text-gray-500">
+                  (Hoàn sau khi nhận xe)
+                </span>
+              </p>
+
+              <p>
+                <span className="font-medium">Giữ chỗ:</span>{" "}
+                {formatter.format(b.giucho).replace("VNĐ", "đ")}{" "}
+                <span className="text-xs text-gray-500">
+                  (Hoàn sau khi nhận xe)
+                </span>
+              </p>
+            </div>
+
+            {/* Button */}
+            <div className="mt-4">
+              <button
+                onClick={() => {
+                  setSelectedBooking(b);
+                  setOpenModal(true);
+                }}
+                className="w-full sm:w-auto bg-blue-500 text-white px-5 py-2 rounded-xl shadow hover:bg-blue-600 active:scale-95 transition"
+              >
+                Xem chi tiết
+              </button>
             </div>
           </div>
         ))}
       </div>
+
+      <BookingDetailModal
+        isOpen={openModal}
+        onClose={() => setOpenModal(false)}
+        booking={selectedBooking}
+        onSubmitRating={handleSubmitRating}
+      />
     </div>
   );
 };

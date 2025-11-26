@@ -152,3 +152,19 @@ export const getNhanXeByUser = async (req, res) => {
     res.status(400).json({ success: false, message: error.message});
   }
 }
+
+export const createRatingComment = async ( req, res ) => {
+  try {
+    const { user_id, car_id, rating, comment } = req.body;
+    
+    const result = await bookingService.createRatingComment(user_id, car_id, rating, comment);
+
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: "Đánh giá thành công"
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message});
+  }
+}

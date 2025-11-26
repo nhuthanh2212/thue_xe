@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 
 export interface IUserProfile {
-  id?: string;
+  id: string;
   fullname: string;
   phone: string;
   address: string;
@@ -14,7 +14,10 @@ export interface IUserProfile {
   license_front: string;
   license_back: string;
   avatar?: string;
- 
+  User?: {
+    email: string;
+    id: string;
+  };
 }
 
  export interface ApiResponse<T> {
@@ -25,14 +28,6 @@ export interface IUserProfile {
 
 
 
-interface AuthState {
-    user: IUserProfile | null;
-    token: string | null;
-    loading: boolean;
-    error: string | null;
-    step: "email" | "otp";
-    email: string;
-}
 
 interface LoginResponse {
     accessToken: string;
@@ -45,11 +40,21 @@ interface RegisterResponse {
 
 const tokenFromLocal = localStorage.getItem("token") || sessionStorage.getItem("token");
 
+interface AuthState {
+    user: IUserProfile | null;
+    getAllUser: IUserProfile[];
+    token: string | null;
+    loading: boolean;
+    error: string | null;
+    step: "email" | "otp";
+    email: string;
+}
 
 
 
 const initialState: AuthState = {
     user: null,
+    getAllUser: [],
     token: tokenFromLocal,
     loading: false,
     error: null,
@@ -160,6 +165,22 @@ export const updateProfile = createAsyncThunk<ApiResponse<IUserProfile>, FormDat
     } catch (err) {
       const axiosErr = err as AxiosError<{ message: string }>;
       return rejectWithValue(axiosErr.response?.data?.message || "Cập nhật profile thất bại");
+    }
+  }
+);
+
+
+//admin get all user 
+export const fetchAllUserAdmin = createAsyncThunk<ApiResponse<IUserProfile[]>, void, { rejectValue: string }>(
+  "auth/fetchAllUserAdmin",
+  async (_, { rejectWithValue }) => {
+    try {
+      
+      const res = await account.getAlUserAdmin();
+      return res;
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(axiosErr.response?.data?.message || "Danh sách người dùng thất bại");
     }
   }
 );
@@ -291,6 +312,24 @@ export const authSlice = createSlice({
                 toast.success("Cập nhật Thông Tin thành công");
                 state.user = action.payload.data;
             });
+
+            //lay all user den admin
+            builder.addCase(
+                        fetchAllUserAdmin.fulfilled,
+                        (state: AuthState, action) => {
+                            state.getAllUser = action.payload.data;
+                            state.loading = false;
+                        }
+                    );
+                    builder.addCase(fetchAllUserAdmin.rejected, (state: AuthState) => {
+                        toast.error("Lỗi Hiển Thi Danh Sách Người Dùng");
+                        state.loading = false;
+                        }
+                    );
+                    builder.addCase(fetchAllUserAdmin.pending, (state: AuthState) => {
+                        state.loading = true;
+                        }
+                    );
 
         },
     });

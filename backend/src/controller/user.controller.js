@@ -126,3 +126,22 @@ export const updateProfile = async (req , res) => {
     res.status(400).json({ message: err.message });
   }
 };
+
+// admin 
+export const getAllUserAdmin = async ( req, res) => {
+    try {
+             
+        
+        const infor = await userService.fetchAddUser();
+        res.status(200).json({ success: true, data: infor, images: {
+            avatar: infor.avatar,
+            cccd_front: infor.cccd_front,
+            cccd_back: infor.cccd_back,
+            license_front: infor.license_front,
+            license_back: infor.license_back,
+        }});
+   } catch (error) {
+        res.status(404).send({success: false, message: error.message});
+   }
+
+}

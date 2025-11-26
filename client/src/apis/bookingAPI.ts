@@ -29,4 +29,8 @@ export const BookingAPI = {
     const response = await axios.post(`${BASE_URL}/booking/booking-success`, payload);
     return response.data;
   },
+  submitRating: async (data: { user_id: string; car_id: string; rating: number; comment: string }) => {
+    const response = await axios.post(`${BASE_URL}/booking/rating-comment`, data);
+    return response.data;
+  },
 };

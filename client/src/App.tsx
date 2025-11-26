@@ -15,6 +15,9 @@ import PaymentPage from "./pages/PaymentPage";
 import Information from "./pages/Information";
 import HistoryBooking from "./pages/HistoryBooking";
 import NhanXePage from "./pages/ReceiveTheCar";
+import AdminPage from "./pages/Dashboar";
+import AdminRoute from "./route/AdminRoute";
+import ManagerUser from "./pages/ManagerUser";
 
 function App() {
   return (
@@ -42,6 +45,22 @@ function App() {
 
         {/* layout rỗng cho auth pages */}
         <Route element={<Outlet />}>
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/nguoi-dung"
+            element={
+              <AdminRoute>
+                <ManagerUser />
+              </AdminRoute>
+            }
+          />
           <Route path="/sign-in" element={<LoginPage />} />
           <Route path="/sign-up" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
