@@ -45,7 +45,7 @@ export const account = {
   },
 
   updateProfile: async (formData: FormData, token: string): Promise<ApiResponse<IUserProfile>> => {
-    const response = await axios.put(`${BASE_URL}/auth/putProfile`, FormData, {
+    const response = await axios.put(`${BASE_URL}/auth/putProfile`, formData, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "multipart/form-data", 
@@ -55,6 +55,18 @@ export const account = {
   },
   getAlUserAdmin: async (): Promise<ApiResponse<IUserProfile[]>> => {
     const response = await axios.get(`${BASE_URL}/auth/getAllUser`);
+    return response.data;
+  },
+  activeUser: async (id: string): Promise<ApiResponse<IUserProfile[]>> => {
+    const response = await axios.put(`${BASE_URL}/auth/activeUser/${id}`);
+    return response.data;
+  },
+  unActiveUser: async (id: string): Promise<ApiResponse<IUserProfile[]>> => {
+    const response = await axios.put(`${BASE_URL}/auth/unActiveUser/${id}`);
+    return response.data;
+  },
+  deleteUser: async (id: string): Promise<ApiResponse<IUserProfile[]>> => {
+    const response = await axios.delete(`${BASE_URL}/auth/daleteUser/${id}`);
     return response.data;
   },
 }  

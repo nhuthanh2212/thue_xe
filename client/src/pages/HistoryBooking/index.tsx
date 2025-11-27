@@ -105,7 +105,7 @@ const UserBookingsPage = () => {
                 ),
               },
 
-              { title: "Lịch Sử Booking " },
+              { title: "Lịch sử đặt xe " },
             ]}
           />
         </div>
@@ -129,7 +129,7 @@ const UserBookingsPage = () => {
               ),
             },
 
-            { title: "Lịch Sử Booking " },
+            { title: "Lịch Sử đặt xe " },
           ]}
         />
       </div>

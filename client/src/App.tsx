@@ -18,6 +18,10 @@ import NhanXePage from "./pages/ReceiveTheCar";
 import AdminPage from "./pages/Dashboar";
 import AdminRoute from "./route/AdminRoute";
 import ManagerUser from "./pages/ManagerUser";
+import ManagerBanner from "./pages/ManagerBanner";
+import ManagerCate from "./pages/ManagerCate";
+import ManagerBrand from "./pages/ManagerBrand";
+import ManagerCar from "./pages/ManagerCar";
 
 function App() {
   return (
@@ -58,6 +62,38 @@ function App() {
             element={
               <AdminRoute>
                 <ManagerUser />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/banner"
+            element={
+              <AdminRoute>
+                <ManagerBanner />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/danh-muc"
+            element={
+              <AdminRoute>
+                <ManagerCate />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/hang-xe"
+            element={
+              <AdminRoute>
+                <ManagerBrand />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/xe"
+            element={
+              <AdminRoute>
+                <ManagerCar />
               </AdminRoute>
             }
           />

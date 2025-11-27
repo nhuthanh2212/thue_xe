@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useAppSelector, type AppDispatch } from "../../redux/store/store";
 import {
+  activeUser,
+  deleteUser,
   fetchAllUserAdmin,
+  unActiveUser,
   type IUserProfile,
 } from "../../redux/features/user/userSlice";
 import SidebarAdmin from "../../component/SidebarAdmin";
-import { Table, Button, Avatar, type TableProps } from "antd";
+import { Table, Button, Avatar, type TableProps, Popconfirm } from "antd";
 import { useDispatch } from "react-redux";
 import ModalDetailUser from "../../component/ModalDetailUser";
 
@@ -25,14 +28,16 @@ const ManagerUser: React.FC = () => {
     dispatch(fetchAllUserAdmin());
   }, [dispatch]);
 
-  const handleApprove = (id: string) => {
-    console.log("Approve user:", id);
-    // TODO: API approve user
+  const handleActive = (id: string) => {
+    dispatch(activeUser(id));
   };
 
-  const handleDisable = (id: string) => {
-    console.log("Disable user:", id);
-    // TODO: API disable user
+  const handleUnactive = (id: string) => {
+    dispatch(unActiveUser(id));
+  };
+
+  const handleDelete = (id: string) => {
+    dispatch(deleteUser(id));
   };
   const imgUrl = "http://localhost:3000/uploads/profile/";
   const columns: TableProps<IUserProfile>["columns"] = [
@@ -81,13 +86,34 @@ const ManagerUser: React.FC = () => {
             Xem
           </Button>
 
-          <Button type="primary" onClick={() => handleApprove(record.id!)}>
-            Chấp nhận
-          </Button>
+          {/* Chấp nhận nếu status = 0 */}
+          {record.status === 0 && (
+            <Button type="primary" onClick={() => handleActive(record.id!)}>
+              Chấp nhận
+            </Button>
+          )}
+          {record.status === -1 && (
+            <Button type="primary" onClick={() => handleActive(record.id!)}>
+              Chấp nhận
+            </Button>
+          )}
 
-          <Button danger onClick={() => handleDisable(record.id!)}>
-            Hủy
-          </Button>
+          {/* Hủy nếu status = 1 */}
+          {record.status === 1 && (
+            <Button danger onClick={() => handleUnactive(record.id!)}>
+              Hủy
+            </Button>
+          )}
+
+          {/* Xóa có confirm */}
+          <Popconfirm
+            title="Bạn chắc chắn muốn xóa người dùng này?"
+            okText="Xóa"
+            cancelText="Hủy"
+            onConfirm={() => handleDelete(record.id!)}
+          >
+            <Button danger>Xóa</Button>
+          </Popconfirm>
         </div>
       ),
     },

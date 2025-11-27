@@ -90,8 +90,12 @@ const data: DataType[] = [
 ];
 
 const DetailCar: React.FC = () => {
+  const user = useAppSelector((state) => state.authUserReducer.user);
+
   const [bookingData, setBookingData] = useState<BookingInfo | null>(null);
+
   const [loadingComments, setLoadingComments] = useState(false);
+
   const commentpagination = useAppSelector(
     (state) => state.carReducer.commentpagination
   );
@@ -334,7 +338,7 @@ const DetailCar: React.FC = () => {
                       onClick={handleLoadMoreComment}
                       disabled={loadingComments}
                     >
-                      Load More
+                      Xem Thêm
                     </button>
                   </div>
                 )}
@@ -447,6 +451,10 @@ const DetailCar: React.FC = () => {
               className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-semibold"
               onClick={() => {
                 if (!address) return toast("Bạn Chưa Chọn Địa Chỉ Thuê Xe!");
+                if (user?.status === -1)
+                  return toast("Tài Khoản Của Bạn Đã Bị Khóa");
+                if (user?.status === 0)
+                  return toast("Tài Khoản Của Bạn Chưa Được Kích Hoạt");
                 const finalBooking: BookingInfo = bookingData || {
                   pickupDate: pickupDate.format("YYYY-MM-DD"),
                   pickupTime: pickuptime1, // giá trị mặc định

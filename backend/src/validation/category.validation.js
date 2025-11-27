@@ -1,5 +1,5 @@
 import {Category} from "../models/category.model.js"
-import slugify from "slugify";
+
 import { Op } from "sequelize";
 
 export const cateValidation = async (data, isUpdate = false, id = null) => {
@@ -11,14 +11,12 @@ export const cateValidation = async (data, isUpdate = false, id = null) => {
         errors.push("Tên Không Được Dưới 3 Ký Tự");
     }
 
-    if (!data.slug && data.title) {
-        data.slug = slugify(data.title, { lower: true, strict: true, locale: "vi" });
-      }
+   
     
       // Kiểm tra trùng slug, loại trừ chính bản ghi khi update
       const whereCondition = isUpdate
-        ? { slug: data.slug, id: { [Op.ne]: id } }
-        : { slug: data.slug };
+        ? { title: data.title, id: { [Op.ne]: id } }
+        : { title: data.title };
     
       const existing = await Category.findOne({ where: whereCondition });
       if (existing) {

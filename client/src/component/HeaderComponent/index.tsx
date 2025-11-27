@@ -71,8 +71,9 @@ const HeaderComponent: React.FC = () => {
 
   const userMenu = [
     { key: "2", label: <Link to="/profile">Thông tin cá nhân</Link> },
-    { key: "3", label: <Link to="/booking-history">Lịch sử đặt xe</Link> },
-    { key: "4", label: <span onClick={handleLogout}>Đăng Xuất</span> },
+    { key: "3", label: <Link to="/nhan-xe">Xe bạn đã đặt</Link> },
+    { key: "4", label: <Link to="/booking-history">Lịch sử đặt xe</Link> },
+    { key: "5", label: <span onClick={handleLogout}>Đăng Xuất</span> },
   ];
 
   const menuItems =

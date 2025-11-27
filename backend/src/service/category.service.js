@@ -30,7 +30,7 @@ export const putCate = async (data, id) => {
 export const deleCate = async (id) => {
     const existing = await Category.findByPk(id);
     if (!existing) throw new Error("Danh Mục không tồn tại.");
-    await Category.destroy({where: {id:id}});
+    await Category.destroy({where: {id}});
     return true;
    
 }

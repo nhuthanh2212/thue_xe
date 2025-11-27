@@ -14,6 +14,7 @@ export interface IUserProfile {
   license_front: string;
   license_back: string;
   avatar?: string;
+  status: number;
   User?: {
     email: string;
     id: string;
@@ -185,6 +186,47 @@ export const fetchAllUserAdmin = createAsyncThunk<ApiResponse<IUserProfile[]>, v
   }
 );
 
+export const activeUser = createAsyncThunk(
+  "user/activeUser",
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await account.activeUser(id);
+      
+      return { id, status: 1 };
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(axiosErr.response?.data?.message || "Chấp Nhận Người Dùng Thất Bại");
+    }
+  }
+);
+
+export const unActiveUser = createAsyncThunk(
+  "user/unActiveUser",
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await account.unActiveUser(id);
+        
+      return { id, status: 0 };
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(axiosErr.response?.data?.message || "Chặn Người Dùng Thất Bại");
+    }
+  }
+);
+
+export const deleteUser = createAsyncThunk(
+  "user/deleteUser",
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await account.deleteUser(id);
+        
+      return id;
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message: string }>;
+      return rejectWithValue(axiosErr.response?.data?.message || "Xóa Người Dùng Thất Bại");
+    }
+  }
+);
 
 export const authSlice = createSlice({
     name: "auth",
@@ -314,22 +356,53 @@ export const authSlice = createSlice({
             });
 
             //lay all user den admin
-            builder.addCase(
-                        fetchAllUserAdmin.fulfilled,
-                        (state: AuthState, action) => {
-                            state.getAllUser = action.payload.data;
-                            state.loading = false;
-                        }
-                    );
-                    builder.addCase(fetchAllUserAdmin.rejected, (state: AuthState) => {
-                        toast.error("Lỗi Hiển Thi Danh Sách Người Dùng");
-                        state.loading = false;
-                        }
-                    );
-                    builder.addCase(fetchAllUserAdmin.pending, (state: AuthState) => {
-                        state.loading = true;
-                        }
-                    );
+            builder.addCase(fetchAllUserAdmin.fulfilled, (state: AuthState, action) => {
+                state.getAllUser = action.payload.data;
+                state.loading = false;
+              }
+            );
+            builder.addCase(fetchAllUserAdmin.rejected, (state: AuthState) => {
+              toast.error("Lỗi Hiển Thi Danh Sách Người Dùng");
+              state.loading = false;
+              }
+            );
+            builder.addCase(fetchAllUserAdmin.pending, (state: AuthState) => {
+                state.loading = true;
+              }
+            );
+            builder.addCase(activeUser.fulfilled, (state, action) => {
+                const { id, status } = action.payload;
+                const user = state.getAllUser.find((u) => u.id === id);
+                if (user) user.status = status;
+
+                toast.success("Đã kích hoạt người dùng!");
+            });
+
+            builder.addCase(activeUser.rejected, (state, action) => {
+                toast.error(action.payload as string);
+            });
+
+
+            builder.addCase(unActiveUser.fulfilled, (state, action) => {
+                const { id, status } = action.payload;
+                const user = state.getAllUser.find((u) => u.id === id);
+                if (user) user.status = status;
+
+                toast.success("Đã Khóa người dùng!");
+            });
+
+            builder.addCase(unActiveUser.rejected, (state, action) => {
+                toast.error(action.payload as string);
+            });
+            builder.addCase(deleteUser.fulfilled, (state, action) => {
+                const id = action.payload;
+                state.getAllUser = state.getAllUser.filter((u) => u.id !== id);
+                toast.success("Đã Xóa người dùng!");
+            });
+
+            builder.addCase(deleteUser.rejected, (state, action) => {
+                toast.error(action.payload as string);
+            });
 
         },
     });

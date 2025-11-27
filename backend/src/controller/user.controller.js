@@ -145,3 +145,42 @@ export const getAllUserAdmin = async ( req, res) => {
    }
 
 }
+
+
+export const activeUser = async ( req, res) => {
+    try {
+        const { id } = req.params;
+        if(!id ) {
+            return res.status(400).json({ success: false, message: "Tài Khoản Không Tồn Tại"});
+        }
+         await userService.activeUser(id);
+        res.status(200).json({ success: true});
+    } catch (error) {
+        res.status(400).json({ success: false, message: error.message});
+    }
+}
+export const unActiveUser = async ( req, res) => {
+    try {
+        const { id } = req.params;
+        if(!id ) {
+            return res.status(400).json({ success: false, message: "Tài Khoản Không Tồn Tại"});
+        }
+         await userService.unActiveUser(id);
+        res.status(200).json({ success: true});
+    } catch (error) {
+        res.status(400).json({ success: false, message: error.message});
+    }
+}
+
+export const deleteUser = async ( req, res) => {
+    try {
+        const { id } = req.params;
+        if(!id ) {
+            return res.status(400).json({ success: false, message: "Tài Khoản Không Tồn Tại"});
+        }
+         await userService.deleteUser(id);
+        res.status(200).json({ success: true});
+    } catch (error) {
+         res.status(400).json({ success: false, message: error.message});
+    }
+}

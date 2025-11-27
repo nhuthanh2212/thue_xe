@@ -19,7 +19,8 @@ import {
   fetchAllBanner,
   type IBanner,
 } from "../../redux/features/banner/bannerSlice";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchAllBrand } from "../../redux/features/brand/brandSlice";
 
 const faqs = [
   {
@@ -61,10 +62,12 @@ const faqs = [
 ];
 
 const HomePage: React.FC = () => {
+  const navigate = useNavigate();
   const dispath = useDispatch<AppDispatch>();
 
   const topCars: ICar[] = useAppSelector((state) => state.carReducer.topCar);
   const cars: ICar[] = useAppSelector((state) => state.carReducer.carList);
+  const brands = useAppSelector((state) => state.brandReducer.brandList);
 
   const carpag = useAppSelector((state) => state.carReducer.pagination);
   const topCarPag = useAppSelector(
@@ -82,6 +85,7 @@ const HomePage: React.FC = () => {
   );
 
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   useEffect(() => {
     dispath(fetchAllBanner());
     dispath(
@@ -99,6 +103,12 @@ const HomePage: React.FC = () => {
   const handleLoadmoreCar = () => {
     dispath(loadMoreCar({ _page: carpag.curPage + 1, _limit: carpag.limit }));
   };
+
+  useEffect(() => {
+    dispath(fetchAllBrand());
+  }, []);
+
+  const imgURL = "http://localhost:3000/uploads";
   return (
     <main className="container mx-auto ">
       <div className="  md:flex-row md:gap-6">
@@ -210,6 +220,24 @@ const HomePage: React.FC = () => {
           )}
         </div>
       </section>
+      <section className="w-full container mx-auto mt-10 px-4 p-10">
+        <h2 className="text-center text-red-600 text-2xl md:text-3xl font-bold mb-6">
+          🚗 HÃNG XE
+        </h2>
+
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 place-items-center">
+          {brands.map((brand) => (
+            <img
+              key={brand.id}
+              src={`${imgURL}${brand.thumbnail}`}
+              className="w-full h-20 sm:h-24 md:h-28 object-contain rounded"
+              alt={brand.title}
+              onClick={() => navigate(`/tim-xe?brand=${brand.id}`)}
+            />
+          ))}
+        </div>
+      </section>
+
       <section className="w-full container mx-auto mt-10 px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-y-4">
           <div className="col-span-1 md:col-span-2">

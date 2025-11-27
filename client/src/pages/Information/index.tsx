@@ -86,7 +86,22 @@ export default function ProfilePage() {
 
           {/* Info */}
           <div className="flex-1">
-            <h2 className="text-3xl font-bold mb-6">Thông tin tài khoản</h2>
+            <div className="flex justify-between">
+              <h2 className="text-3xl font-bold mb-6">Thông tin tài khoản</h2>
+              {user.status === 0 ? (
+                <span className="rounded-4xl border text-black border-solid bg-gray-200 content-center w-3xs text-center">
+                  Đang Xác Thực
+                </span>
+              ) : user.status === 1 ? (
+                <span className="rounded-4xl border text-black border-solid bg-green-500 content-center w-3xs text-center">
+                  Đã Xác Thực
+                </span>
+              ) : (
+                <span className="rounded-4xl border text-black border-solid bg-orange-500 content-center w-3xs text-center">
+                  Đã Khóa
+                </span>
+              )}
+            </div>
 
             <div className="space-y-3 text-lg">
               <p>

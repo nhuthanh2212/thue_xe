@@ -5,6 +5,10 @@ import dotenv from "dotenv";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
 import { Information } from "../models/information.mode.js"
+import { Assess } from "../models/assess.model.js"
+import { Comment } from "../models/comment.model.js"
+import { Booking } from "../models/booking.model.js"
+import { Payment } from "../models/payment.model.js"
 
 dotenv.config();
 
@@ -232,10 +236,52 @@ export const fetchAddUser = async () => {
       model: User,
       attributes: ["email","id"],
     },
-      order: [[User, "createdAt", "DESC"]]
+      order: [[ "createdAt", "DESC"]]
     });
   
   if (!infor) throw new Error("Không Có Thông Tin Cá Nhân");
 
   return infor;
 };
+
+
+export const activeUser = async ( id ) => {
+  await Information.update({status: 1},{where: {id: id}});
+  return true;
+}
+export const unActiveUser = async ( id ) => {
+  await Information.update({status: -1},{where: {id: id}});
+  return true;
+}
+
+export const deleteUser = async (id) => {
+ 
+    const info = await Information.findOne({ where: { id } });
+
+    if (info) {
+      
+      await Comment.destroy({ where: { info_id: info.id } });
+
+      await Assess.destroy({ where: { user_id: info.user_id }});
+
+      const bookings = await Booking.findAll({ where: { user_id: info.user_id } });
+
+   
+      const bookingIds = bookings.map(b => b.id);
+      if (bookingIds.length > 0) {
+        await Payment.destroy({ where: { booking_id: bookingIds } });
+      }
+
+      await Booking.destroy({ where: { user_id: info.user_id } });
+      
+      await Information.destroy({ where: { id} });
+
+      await User.destroy({ where: { id: info.user_id } });    
+      
+      
+    }
+
+   
+    
+    return true;
+}

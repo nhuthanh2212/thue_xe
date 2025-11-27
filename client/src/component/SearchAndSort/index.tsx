@@ -8,6 +8,7 @@ import {
   fetchCarsByFilter,
   type ICarFilter,
 } from "../../redux/features/car/carSlice";
+import { useSearchParams } from "react-router-dom";
 
 type FilterKey = "categories" | "brands" | "gear" | "fuel";
 
@@ -29,6 +30,15 @@ const SearchAndSort: React.FC = () => {
     fuel: [],
     sort: "", // "asc" | "desc"
   });
+
+  const [searchParams] = useSearchParams();
+  const brandFromURL = searchParams.get("brand") || "";
+
+  useEffect(() => {
+    if (brandFromURL) {
+      setFilters((prev) => ({ ...prev, brand: brandFromURL }));
+    }
+  }, [brandFromURL]);
 
   // Lấy danh mục và hãng xe khi mount
   useEffect(() => {

@@ -8,6 +8,7 @@ import authUserReducer from "../features/user/userSlice"
 import cateReducer from "../features/category/cateSlice" 
 import bookingReducer from "../features/booking/bookingSlice";
 import paymentReducer from "../features/payment/paymentSilce";
+import reportReducer from "../features/report/reportSilce";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     authUserReducer,
     bookingReducer,
     paymentReducer,
+    reportReducer,
   },
 });
 
