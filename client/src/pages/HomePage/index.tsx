@@ -125,7 +125,7 @@ const HomePage: React.FC = () => {
                     <div
                       className="relative h-56 sm:h-72 md:h-96 lg:h-[600px] rounded-lg overflow-hidden shadow-md"
                       style={{
-                        backgroundImage: `url(${banner.thumbnail})`,
+                        backgroundImage: `url(${imgURL}/banner/${banner.thumbnail})`,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                       }}
@@ -222,14 +222,14 @@ const HomePage: React.FC = () => {
       </section>
       <section className="w-full container mx-auto mt-10 px-4 p-10">
         <h2 className="text-center text-red-600 text-2xl md:text-3xl font-bold mb-6">
-          🚗 HÃNG XE
+          🚗 TẤT CẢ HÃNG XE
         </h2>
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 place-items-center">
           {brands.map((brand) => (
             <img
               key={brand.id}
-              src={`${imgURL}${brand.thumbnail}`}
+              src={`${imgURL}/brand/${brand.thumbnail}`}
               className="w-full h-20 sm:h-24 md:h-28 object-contain rounded"
               alt={brand.title}
               onClick={() => navigate(`/tim-xe?brand=${brand.id}`)}

@@ -1,4 +1,5 @@
-import { Modal, Button } from "antd";
+import React from "react";
+import { Modal, Button, Image } from "antd";
 import type { IUserProfile } from "../../redux/features/user/userSlice";
 
 interface Props {
@@ -7,19 +8,22 @@ interface Props {
   userDetail?: IUserProfile;
 }
 
-export default function ModalDetailUser({ open, onClose, userDetail }: Props) {
+const ModalDetailUser: React.FC<Props> = ({ open, onClose, userDetail }) => {
   if (!userDetail) return null;
 
   const baseImgUrl = "http://localhost:3000/uploads/profile/";
 
+  // Render ảnh với preview của AntD
   const renderImage = (label: string, field?: string) => (
     <div className="flex flex-col items-center gap-2">
       <p className="font-medium text-sm text-gray-700">{label}</p>
-      <img
-        src={
-          field ? `${baseImgUrl}${field}` : "https://via.placeholder.com/120"
-        }
-        className="w-28 h-28 rounded-lg object-cover border"
+      <Image
+        width={112}
+        height={112}
+        className="rounded-lg object-cover border"
+        src={field ? `${baseImgUrl}${field}` : "/defaul.png"}
+        preview={{ mask: <div className="text-white">Xem ảnh</div> }}
+        fallback="/defaul.png"
       />
     </div>
   );
@@ -50,17 +54,14 @@ export default function ModalDetailUser({ open, onClose, userDetail }: Props) {
             <p className="font-semibold">Họ tên</p>
             <p>{userDetail.fullname}</p>
           </div>
-
           <div>
             <p className="font-semibold">Số điện thoại</p>
             <p>{userDetail.phone}</p>
           </div>
-
           <div>
             <p className="font-semibold">CCCD</p>
             <p>{userDetail.cccd}</p>
           </div>
-
           <div>
             <p className="font-semibold">Địa chỉ</p>
             <p>{userDetail.address}</p>
@@ -87,4 +88,6 @@ export default function ModalDetailUser({ open, onClose, userDetail }: Props) {
       </div>
     </Modal>
   );
-}
+};
+
+export default ModalDetailUser;

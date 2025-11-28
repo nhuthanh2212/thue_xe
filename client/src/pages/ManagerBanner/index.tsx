@@ -1,89 +1,144 @@
-import React from "react";
-import { Flex, Space, Table, Tag } from "antd";
+import React, { useEffect, useState } from "react";
+import { Table, Space, Button, Popconfirm, Image } from "antd";
 import SidebarAdmin from "../../component/SidebarAdmin";
+
+import { useAppSelector, type AppDispatch } from "../../redux/store/store";
+import {
+  fetchAllBanner,
+  deleteBanner,
+  createBanner,
+  updateBanner,
+} from "../../redux/features/banner/bannerSlice";
+
+import ModalFormBanner from "../../component/ModalFormBanner";
+import { useDispatch } from "react-redux";
+import type { IBanner } from "../../redux/features/banner/bannerSlice";
 
 const { Column } = Table;
 
-interface DataType {
-  key: React.Key;
-  firstName: string;
-  lastName: string;
-  age: number;
-  address: string;
-  tags: string[];
-}
-
-const data: DataType[] = [
-  {
-    key: "1",
-    firstName: "John",
-    lastName: "Brown",
-    age: 32,
-    address: "New York No. 1 Lake Park",
-    tags: ["nice", "developer"],
-  },
-  {
-    key: "2",
-    firstName: "Jim",
-    lastName: "Green",
-    age: 42,
-    address: "London No. 1 Lake Park",
-    tags: ["loser"],
-  },
-  {
-    key: "3",
-    firstName: "Joe",
-    lastName: "Black",
-    age: 32,
-    address: "Sydney No. 1 Lake Park",
-    tags: ["cool", "teacher"],
-  },
-];
-
 const ManagerBanner: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { bannerList, loading } = useAppSelector(
+    (state) => state.bannerReducer
+  );
+
+  const [openModal, setOpenModal] = useState(false);
+  const [editData, setEditData] = useState<IBanner | null>(null);
+
+  useEffect(() => {
+    dispatch(fetchAllBanner());
+  }, [dispatch]);
+
+  const handleCreate = (formData: FormData) => {
+    dispatch(createBanner(formData)).then(() => {
+      setOpenModal(false);
+    });
+  };
+
+  const handleUpdate = (formData: FormData, id?: string) => {
+    if (!id) return;
+    dispatch(updateBanner({ id, formData })).then(() => {
+      setOpenModal(false);
+      setEditData(null);
+    });
+  };
+
+  const handleDelete = (id: string) => {
+    dispatch(deleteBanner(id));
+  };
+
+  const imgUrl = "http://localhost:3000/uploads/banner/";
+
   return (
     <div className="flex h-screen bg-gray-100">
       <SidebarAdmin />
-      <main className="flex-1 overflow-y-auto p-6">
-        <h1 className="text-2xl font-semibold mb-6">Quản Lý Banner</h1>
-        <Table<DataType> dataSource={data}>
-          <Column title="First Name" dataIndex="firstName" key="firstName" />
-          <Column title="Last Name" dataIndex="lastName" key="lastName" />
 
-          <Column title="Age" dataIndex="age" key="age" />
-          <Column title="Address" dataIndex="address" key="address" />
+      <main className="flex-1 overflow-y-auto p-6">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-semibold">Quản Lý Banner</h1>
+
+          <Button
+            type="primary"
+            className="bg-blue-600 mr-10"
+            onClick={() => {
+              setEditData(null);
+              setOpenModal(true);
+            }}
+          >
+            + Thêm Banner
+          </Button>
+        </div>
+
+        <Table<IBanner>
+          dataSource={bannerList}
+          rowKey="id"
+          loading={loading}
+          pagination={{ pageSize: 5 }}
+        >
+          <Column title="Tiêu đề" dataIndex="title" key="title" />
+
           <Column
-            title="Tags"
-            dataIndex="tags"
-            key="tags"
-            render={(tags: string[]) => (
-              <Flex gap="small" align="center" wrap>
-                {tags.map((tag) => {
-                  let color = tag.length > 5 ? "geekblue" : "green";
-                  if (tag === "loser") {
-                    color = "volcano";
-                  }
-                  return (
-                    <Tag color={color} key={tag}>
-                      {tag.toUpperCase()}
-                    </Tag>
-                  );
-                })}
-              </Flex>
+            title="Ảnh Banner"
+            dataIndex="thumbnail"
+            key="thumbnail"
+            render={(image: string) => (
+              <Image
+                width={120}
+                height={60}
+                className="object-cover rounded"
+                src={`${imgUrl}${image}`}
+              />
             )}
           />
-          <Column
-            title="Action"
+
+          <Column<IBanner>
+            title="Hành động"
             key="action"
-            render={(_: undefined, record: DataType) => (
+            render={(_, record) => (
               <Space size="middle">
-                <a>Invite {record.lastName}</a>
-                <a>Delete</a>
+                <Button
+                  type="default"
+                  onClick={() => {
+                    setEditData(record);
+                    setOpenModal(true);
+                  }}
+                >
+                  Sửa
+                </Button>
+
+                <Popconfirm
+                  title="Bạn có chắc muốn xóa banner này?"
+                  okText="Có"
+                  cancelText="Không"
+                  onConfirm={() => handleDelete(record.id)}
+                >
+                  <Button danger>Xóa</Button>
+                </Popconfirm>
               </Space>
             )}
           />
         </Table>
       </main>
+
+      {/* Modal Form */}
+      {openModal && (
+        <ModalFormBanner
+          open={openModal}
+          onClose={() => setOpenModal(false)}
+          onSubmit={editData ? handleUpdate : handleCreate}
+          loading={loading}
+          isEdit={!!editData}
+          editData={
+            editData
+              ? {
+                  id: editData.id,
+                  title: editData.title,
+                  thumbnail: editData.thumbnail,
+                }
+              : null
+          }
+        />
+      )}
     </div>
   );
 };

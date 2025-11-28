@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import type { AxiosError } from "axios";
 
 export interface IUserProfile {
-  id: string;
+  id?: string;
   fullname: string;
   phone: string;
   address: string;
@@ -14,7 +14,7 @@ export interface IUserProfile {
   license_front: string;
   license_back: string;
   avatar?: string;
-  status: number;
+  status?: number;
   User?: {
     email: string;
     id: string;
