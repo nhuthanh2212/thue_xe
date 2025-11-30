@@ -5,7 +5,7 @@ import sequelize from "../config/dbConnection.js"
 export class Brand extends Model{
     static associate(models) {
         this.hasMany(models.Car, { foreignKey: "brand_id" });
-        this.hasMany(models.CarModel, { foreignKey: "brand_id" });
+        
     }
 
 }

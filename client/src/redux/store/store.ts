@@ -9,6 +9,7 @@ import cateReducer from "../features/category/cateSlice"
 import bookingReducer from "../features/booking/bookingSlice";
 import paymentReducer from "../features/payment/paymentSilce";
 import reportReducer from "../features/report/reportSilce";
+import carAdminReducer from "../features/AdminCar/ManageCarSlice";
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     bookingReducer,
     paymentReducer,
     reportReducer,
+    carAdminReducer,
   },
 });
 

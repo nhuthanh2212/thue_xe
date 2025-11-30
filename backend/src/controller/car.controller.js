@@ -37,6 +37,17 @@ export const getCarById = async (req, res) => {
         res.status(404).json({ success: false, message: error.message });
     }
 }
+
+export const fetchAllCar = async ( req, res ) => {
+    try {
+        
+        const cars = await carService.fetchAllCar();
+        res.status(200).json({success: true, data: cars});
+    } catch (error) {
+        res.status(400).json({ message: error.message});
+    }
+}
+
 export const postCar = async ( req, res ) => {
     try {
         const data = await carSchema.validate(req.body, { abortEarly: false});

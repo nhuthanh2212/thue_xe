@@ -1,88 +1,175 @@
-import React from "react";
-import { Flex, Space, Table, Tag } from "antd";
+import React, { useEffect, useState } from "react";
+import { Table, Space, Button, Popconfirm, Image, Tag } from "antd";
+import {
+  PlusOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  EyeOutlined,
+} from "@ant-design/icons";
 import SidebarAdmin from "../../component/SidebarAdmin";
-
-const { Column } = Table;
-
-interface DataType {
-  key: React.Key;
-  firstName: string;
-  lastName: string;
-  age: number;
-  address: string;
-  tags: string[];
-}
-
-const data: DataType[] = [
-  {
-    key: "1",
-    firstName: "John",
-    lastName: "Brown",
-    age: 32,
-    address: "New York No. 1 Lake Park",
-    tags: ["nice", "developer"],
-  },
-  {
-    key: "2",
-    firstName: "Jim",
-    lastName: "Green",
-    age: 42,
-    address: "London No. 1 Lake Park",
-    tags: ["loser"],
-  },
-  {
-    key: "3",
-    firstName: "Joe",
-    lastName: "Black",
-    age: 32,
-    address: "Sydney No. 1 Lake Park",
-    tags: ["cool", "teacher"],
-  },
-];
+import { useDispatch } from "react-redux";
+import { useAppSelector, type AppDispatch } from "../../redux/store/store";
+import {
+  fetchAllCar,
+  deleteCar,
+  type ICar,
+} from "../../redux/features/AdminCar/ManageCarSlice";
+import ModalCarForm from "../../component/ModalFormCar";
 
 const ManagerCar: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { carList, loading } = useAppSelector((state) => state.carAdminReducer);
+
+  const [openModal, setOpenModal] = useState(false);
+  const [editData, setEditData] = useState<ICar | null>(null);
+
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [viewData, setViewData] = useState<ICar | null>(null);
+
+  const imgURL = "http://localhost:3000";
+
+  useEffect(() => {
+    dispatch(fetchAllCar());
+  }, [dispatch]);
+
+  const handleDelete = (id: string) => {
+    dispatch(deleteCar(id));
+  };
+
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex min-h-screen bg-gray-100">
       <SidebarAdmin />
       <main className="flex-1 overflow-y-auto p-6">
-        <h1 className="text-2xl font-semibold mb-6">Quản Lý Xe</h1>
-        <Table<DataType> dataSource={data}>
-          <Column title="First Name" dataIndex="firstName" key="firstName" />
-          <Column title="Last Name" dataIndex="lastName" key="lastName" />
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6">
+          <h1 className="text-2xl font-semibold">Quản Lý Xe</h1>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setEditData(null);
+              setOpenModal(true);
+            }}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            Thêm Xe
+          </Button>
+        </div>
 
-          <Column title="Age" dataIndex="age" key="age" />
-          <Column title="Address" dataIndex="address" key="address" />
-          <Column
-            title="Tags"
-            dataIndex="tags"
-            key="tags"
-            render={(tags: string[]) => (
-              <Flex gap="small" align="center" wrap>
-                {tags.map((tag) => {
-                  let color = tag.length > 5 ? "geekblue" : "green";
-                  if (tag === "loser") {
-                    color = "volcano";
-                  }
-                  return (
-                    <Tag color={color} key={tag}>
-                      {tag.toUpperCase()}
-                    </Tag>
-                  );
-                })}
-              </Flex>
-            )}
-          />
-          <Column
-            title="Action"
-            key="action"
-            render={(_: undefined, record: DataType) => (
-              <Space size="middle">
-                <a>Invite {record.lastName}</a>
-                <a>Delete</a>
-              </Space>
-            )}
-          />
-        </Table>
+        <div className="bg-white p-4 rounded-lg shadow">
+          <Table
+            dataSource={carList}
+            loading={loading}
+            rowKey="id"
+            pagination={{ pageSize: 10 }}
+            scroll={{ x: 1000 }}
+          >
+            <Table.Column
+              title="Ảnh"
+              dataIndex="thumbnail"
+              key="thumbnail"
+              width={100}
+              render={(url: string) => (
+                <Image
+                  width={70}
+                  height={50}
+                  src={`${imgURL}${url}`}
+                  className="object-cover rounded"
+                />
+              )}
+            />
+            <Table.Column title="Tên Xe" dataIndex="carName" key="carName" />
+            <Table.Column
+              title="Giá Thuê"
+              dataIndex="price"
+              key="price"
+              render={(value: number) =>
+                Number(value).toLocaleString("vi-VN") + " VNĐ"
+              }
+            />
+            <Table.Column
+              title="Số Chỗ"
+              dataIndex="socho"
+              key="socho"
+              width={80}
+            />
+            <Table.Column
+              title="Danh Mục"
+              key="cate"
+              render={(_: unknown, record: ICar) =>
+                record.Category?.title || "---"
+              }
+            />
+            <Table.Column
+              title="Hãng"
+              key="brand"
+              render={(_: unknown, record: ICar) =>
+                record.Brand?.title || "---"
+              }
+            />
+            <Table.Column
+              title="Trạng Thái"
+              dataIndex="status"
+              key="status"
+              width={120}
+              render={(status: number) =>
+                status === 1 ? (
+                  <Tag color="green">Đang thuê</Tag>
+                ) : (
+                  <Tag color="blue">Sẵn sàng</Tag>
+                )
+              }
+            />
+            <Table.Column
+              title="Hành Động"
+              key="action"
+              fixed="right"
+              width={220}
+              render={(_: unknown, record: ICar) => (
+                <Space size="small">
+                  <Button
+                    icon={<EditOutlined />}
+                    onClick={() => {
+                      setEditData(record);
+                      setOpenModal(true);
+                    }}
+                  />
+                  <Button
+                    icon={<EyeOutlined />}
+                    type="dashed"
+                    onClick={() => {
+                      setViewData(record);
+                      setViewModalOpen(true);
+                    }}
+                  />
+                  <Popconfirm
+                    title="Bạn có chắc muốn xóa xe này?"
+                    okText="Xóa"
+                    cancelText="Hủy"
+                    onConfirm={() => handleDelete(record.id)}
+                  >
+                    <Button danger icon={<DeleteOutlined />} />
+                  </Popconfirm>
+                </Space>
+              )}
+            />
+          </Table>
+        </div>
+
+        {/* Modal Thêm / Sửa */}
+        <ModalCarForm
+          open={openModal}
+          onClose={() => setOpenModal(false)}
+          editData={editData}
+          viewOnly={false}
+        />
+
+        {/* Modal Xem Chi Tiết */}
+        <ModalCarForm
+          open={viewModalOpen}
+          onClose={() => setViewModalOpen(false)}
+          editData={viewData}
+          viewOnly={true}
+        />
       </main>
     </div>
   );

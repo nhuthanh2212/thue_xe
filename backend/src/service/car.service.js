@@ -140,6 +140,26 @@ export const getCarById = async ({ slug, _limit = 5, _page = 1 }) => {
 };
 
 
+export const fetchAllCar = async () => {
+    
+    const rows= await Car.findAll({
+        include: [
+            { model: Category, attributes: ["id", "title"] },
+            { model: Brand, attributes: ["id", "title"] },
+            { model: CarImage, attributes: ["id", "thumbnail"] },
+            
+        ],
+        order: [["createdAt","DESC"]],
+    });
+
+    const  cars = rows.map(car => ({
+        ...car.toJSON(),
+        thumbnail: `/uploads/cars/${car.thumbnail}`,
+    }));
+
+    return cars;
+}
+
 export const postCar = async (data, thumbnail, images) => {
     const { cate_id, brand_id } = data;
     const category = await Category.findByPk(cate_id);
@@ -178,27 +198,31 @@ export const putCar = async ( data, thumbnail, images, id ) => {
     return car;
 }
 
-export const deleteCar = async ( id ) => {
-    const car = await Car.findByPk(id, { include: [CarImage]});
-    if(!car) {
-        throw new Error("Xe Không Tồn Tại");
-    }
+export const deleteCar = async (id) => {
+  const car = await Car.findByPk(id, { include: [CarImage] });
+  if (!car) {
+    throw new Error("Xe Không Tồn Tại");
+  }
 
-    const thumbnailPath = path.join("uploads","cars", car.thumbnail);
-    if( fs.existsSync(thumbnailPath)) {
-        fs.unlinkSync(thumbnailPath);
-    }
 
-    for (const img of car.CarImage) {
-        const imgPath = path.join("uploads","cars", img.thumbnail);
-        if(fs.existsSync(imgPath)){
-            fs.unlinkSync(imgPath);
-        }
-    }
+  const thumbnailPath = path.join("uploads", "cars", car.thumbnail);
+  if (fs.existsSync(thumbnailPath)) {
+    fs.unlinkSync(thumbnailPath);
+  }
 
-    await Car.destroy({ where: {id}});
-    return true;
-}
+
+  if (Array.isArray(car.CarImages)) {
+    for (const img of car.CarImages) {
+      const imgPath = path.join("uploads", "cars", img.thumbnail);
+      if (fs.existsSync(imgPath)) {
+        fs.unlinkSync(imgPath);
+      }
+    }
+  }
+
+  await Car.destroy({ where: { id } });
+  return true;
+};
 
 export const searchCar = async ({
     categories,

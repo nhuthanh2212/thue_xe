@@ -2,13 +2,13 @@ import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/dbConnection.js";
 import { Category } from "./category.model.js";
 import { Brand } from "./brand.model.js"
-import { CarModel } from "./carModel.model.js";
+
 
 export class Car extends Model {
     static associate(models) {
         this.belongsTo(models.Category, { foreignKey: "cate_id" });
         this.belongsTo(models.Brand, { foreignKey: "brand_id" });
-        this.belongsTo(models.CarModel, { foreignKey: "carmodel_id" });
+       
         this.hasMany(models.CarImage, { foreignKey: "car_id" });
         this.hasMany(models.Booking, { foreignKey: "car_id" });
         this.hasMany(models.Comment, { foreignKey: "car_id" });
@@ -89,15 +89,7 @@ Car.init(
                 key: "id",
             }
         },
-        carmodel_id: {
-            type: DataTypes.UUID,
-            allowNull: false,
-            field: "carmodel_id",
-            references: {
-                model: CarModel,
-                key: "id",
-            }
-        },
+        
         bookingCount: {
             type: DataTypes.INTEGER,
             field: "bookingCount",

@@ -12,6 +12,8 @@ carRoute.get("/", carController.getAllCars);
 
 carRoute.get("/chi-tiet-xe/:slug", carController.getCarById);
 
+carRoute.get("/listCar", carController.fetchAllCar);
+
 carRoute.post("/", uploadTo("cars").fields([
     {
         name: "thumbnail", maxCount:1
